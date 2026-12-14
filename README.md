@@ -352,13 +352,20 @@ GET /api/tasks?page=1&limit=10&search=query&status=Pending&priority=High&categor
 
 ## 📸 Screenshots
 
-> Add screenshots here after running the application:
+<img width="1915" height="871" alt="image" src="https://github.com/user-attachments/assets/b439ad33-6f5a-4366-a735-351d8f9b6d64" />
+<img width="1917" height="877" alt="image" src="https://github.com/user-attachments/assets/02247abc-2d3c-4991-bc6a-8d8cc331d109" />
+<img width="1915" height="870" alt="image" src="https://github.com/user-attachments/assets/e98bcfdf-031a-476b-9782-5e1bcec8a24b" />
+<img width="1917" height="872" alt="image" src="https://github.com/user-attachments/assets/0fa1ef7b-b1a2-4332-a0d1-1ce71f90a20a" />
+<img width="1917" height="867" alt="image" src="https://github.com/user-attachments/assets/e1fbcbcb-2561-4fcd-936c-4b0b50797cef" />
+<img width="1917" height="871" alt="image" src="https://github.com/user-attachments/assets/2180f78d-e05e-4b2d-b7a2-9169510bea69" />
+
+
+> here are the screenshots of application pages :-
 > - Login/Register pages
 > - Dashboard with stats
 > - Task list with filters
 > - Task modal (create/edit)
 > - Profile page tabs
-> - Mobile responsive views
 
 ## ⚠️ Known Limitations
 
@@ -375,7 +382,7 @@ GET /api/tasks?page=1&limit=10&search=query&status=Pending&priority=High&categor
 
 ## 🤖 AI Development Experience
 
-This project was developed with AI assistance (Claude Opus 4.5). Here are the genuine development activities performed:
+This project was developed with AI assistance, including Code0 VS Code Extension. The following sections describe the development activities and AI-assisted workflows used during implementation:
 
 ### 1. **Backend Architecture Design & Implementation**
 - Designed modular folder structure (config, models, controllers, routes, middleware, utils)
