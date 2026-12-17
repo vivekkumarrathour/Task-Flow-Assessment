@@ -6,7 +6,7 @@ A complete, professional task management application built with the MERN stack (
 
 ### Authentication
 - **User Registration & Login** — Secure account creation and authentication
-- **JWT Token Authentication** — Stateless authentication with HTTP-only compatible tokens
+- **JWT Token Authentication** — Stateless JWT authentication with tokens stored in localStorage and sent through the Authorization Bearer header
 - **Password Hashing** — PBKDF2 with SHA-512 (100,000 iterations) for secure password storage
 - **Protected Routes** — Server-side and client-side route protection
 - **User Data Isolation** — Each user only accesses their own tasks
@@ -23,14 +23,11 @@ A complete, professional task management application built with the MERN stack (
 ### Dashboard Analytics
 - **Statistics Overview** — Total, completed, pending, in-progress, and overdue task counts
 - **Completion Percentage** — Visual progress bar with percentage
-- **Recent Tasks** — Quick access to 5 most recently created tasks
-- **Upcoming Deadlines** — Next 5 tasks due soon (excluding completed)
 
 ### User Profile
 - **View/Update Profile** — Name and email management with validation
 - **Change Password** — Secure password update with current password verification
 - **Account Info** — Member since date display
-- **Danger Zone** — Account deletion with confirmation
 
 ### UI/UX
 - **Modern SaaS Design** — Inspired by Linear, Notion, and Todoist
@@ -40,7 +37,8 @@ A complete, professional task management application built with the MERN stack (
 - **Empty States** — Helpful guidance when no data exists
 - **Error Handling** — User-friendly error messages
 - **Smooth Animations** — CSS transitions and keyframe animations
-- **Accessibility** — ARIA labels, semantic HTML, keyboard navigation
+- **Accessibility** — Semantic HTML and ARIA attributes in key components
+
 
 ## 🛠 Technology Stack
 
@@ -58,7 +56,7 @@ A complete, professional task management application built with the MERN stack (
 ### Frontend
 - **React 19** — UI library
 - **Vite** — Build tool and dev server
-- **Custom Router** — Lightweight client-side routing (no external deps)
+- **React Router DOM v7** — Client-side routing with protected and public routes
 - **Context API** — State management
 - **CSS Custom Properties** — Design system with variables
 - **Vanilla CSS** — No CSS frameworks, fully custom design system
@@ -87,7 +85,7 @@ taskflow/
 │   │   │   └── api.js
 │   │   ├── utils/             # Utility functions
 │   │   │   ├── date.js
-│   │   │   └── router.js
+│   │   │   └── router.js      # Legacy custom router implementation
 │   │   ├── styles/            # Global styles
 │   │   │   └── index.css
 │   │   ├── App.jsx
@@ -95,7 +93,7 @@ taskflow/
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.js
-│   └── .env
+│   └── .env.example
 │
 ├── server/                    # Express backend
 │   ├── config/                # Configuration files
@@ -134,25 +132,24 @@ The backend follows a **modular MVC-like structure** with clear separation of co
 
 **Key Design Decisions:**
 - **No external auth libraries** — Implemented JWT and password hashing using Node.js `crypto` module to avoid supply chain risks and dependency issues
-- **Centralized error handling** — Single error handler middleware catches all errors
+- **Error Handling** — Global error-handling middleware is registered after the routes; controllers also handle several errors locally
 - **User-scoped queries** — All task queries automatically filter by authenticated user ID
 - **Database indexes** — Compound indexes on user+status, user+dueDate, user+priority for query performance
 - **Virtual fields** — `isOverdue` virtual computed on the fly
 
 ### Frontend Architecture
-The frontend uses **React Context for state management** with a custom lightweight router:
+The frontend uses React Context for state management and React Router DOM v7 for client-side navigation:
 
 1. **AuthContext** — Manages authentication state, login/register/logout
 2. **TaskContext** — Manages tasks, filters, pagination, stats, and CRUD operations
-3. **Custom Router** — Minimal router implementation (~150 lines) avoiding react-router-dom dependency
+3. React Router DOM — Handles application routing, navigation, and protected routes
 4. **Component Structure** — Layout components (Sidebar, Header, Layout) + Page components
 5. **API Service** — Centralized API client with automatic token management
 
 **Key Design Decisions:**
-- **Zero external routing dependency** — Custom router eliminates network dependency issues
+- **API-driven state updates** — Task operations refresh task and statistics data after successful API responses
 - **Design system via CSS variables** — Consistent theming, easy maintenance
 - **Compound components** — Modal, dropdown, tabs built with composition
-- **Optimistic updates** — UI updates immediately, syncs with server
 
 ## 🚀 Installation & Setup
 
@@ -288,15 +285,22 @@ GET /api/tasks?page=1&limit=10&search=query&status=Pending&priority=High&categor
 | sortOrder | string | "desc" | asc or desc |
 
 ### Response Format
+Response fields vary depending on the API endpoint.
 ```json
-// Success
+// Task list success response
 {
   "success": true,
-  "data": {},
-  "pagination": {}
+  "tasks": [],
+  "pagination": {
+    "currentPage": 1,
+    "totalPages": 1,
+    "totalTasks": 0,
+    "hasNext": false,
+    "hasPrev": false
+  }
 }
 
-// Error
+// Error response
 {
   "success": false,
   "message": "Error description"
@@ -343,7 +347,8 @@ GET /api/tasks?page=1&limit=10&search=query&status=Pending&priority=High&categor
 - [ ] Change password with correct current password works
 - [ ] Change password with wrong current password fails
 - [ ] Password confirmation validation works
-- [ ] Account deletion confirmation works
+- [ ] Account deletion is not implemented (see Known Limitations).
+
 
 #### Data Isolation
 - [ ] User A cannot see User B's tasks
@@ -369,63 +374,35 @@ GET /api/tasks?page=1&limit=10&search=query&status=Pending&priority=High&categor
 
 ## ⚠️ Known Limitations
 
-1. **No Email Verification** — Users can register with any email format
+1. **No Email Ownership Verification** — Email format is validated, but users are not required to verify ownership of their email address.
 2. **No Password Reset** — Forgot password flow not implemented
-3. **No Real-time Updates** — Changes require manual refresh (no WebSockets)
+3. **No Real-time Synchronization** — WebSocket-based live updates are not implemented; changes from other sessions are not pushed automatically.
 4. **No File Attachments** — Tasks cannot have file uploads
 5. **No Team/Shared Tasks** — Single-user only, no collaboration features
 6. **No Task Comments/Activity Log** — Only basic CRUD
 7. **Custom JWT Implementation** — Not using battle-tested library (educational purpose)
 8. **No Rate Limiting** — API endpoints not protected against abuse
 9. **No Automated Tests** — Manual testing only
-10. **MongoDB Atlas Required** — No local MongoDB fallback configured
+10. **Database Configuration** — A valid MONGO_URI is required; the example configuration uses MongoDB Atlas.
+11. **No Account Deletion** — The Danger Zone confirmation currently logs out the user without deleting the account.
 
-## 🤖 AI Development Experience
+## 🤖 AI-Assisted Development and Code0 Assessment
 
-This project was developed with AI assistance, including Code0 VS Code Extension. The following sections describe the development activities and AI-assisted workflows used during implementation:
+AI-assisted tools were used during the development of TaskFlow.
 
-### 1. **Backend Architecture Design & Implementation**
-- Designed modular folder structure (config, models, controllers, routes, middleware, utils)
-- Implemented Mongoose schemas with validation, indexes, and virtual fields
-- Built custom JWT authentication using Node.js `crypto` module (HS256, base64url encoding)
-- Implemented PBKDF2 password hashing (100k iterations, SHA-512) without bcrypt dependency
-- Created centralized error handling middleware for validation, duplicate keys, JWT errors
+During the Frigga Cloud QA assessment, the Code0 VS Code Extension was used to:
 
-### 2. **RESTful API Development**
-- Designed consistent API response format with success/error envelopes
-- Implemented query parameters for search, filter, sort, pagination
-- Built dashboard statistics endpoint with parallel Promise.all queries
-- Added user-scoped database queries for data isolation
-- Created profile and password change endpoints with validation
+1. Analyze the overall repository architecture.
+2. Trace frontend-to-backend authentication workflows.
+3. Investigate task creation and CRUD operations.
+4. Inspect validation, authorization, and error handling.
+5. Compare AI-generated explanations against the actual source code.
 
-### 3. **Frontend State Management & Routing**
-- Built custom React Context providers (AuthContext, TaskContext) for global state
-- Implemented lightweight client-side router (~150 lines) supporting nested routes, navigation guards
-- Created API service class with automatic token management and error handling
-- Designed optimistic UI updates for task operations
+Code0 was used as a repository analysis and testing aid. Its responses were reviewed against the source code before findings were recorded.
 
-### 4. **Design System & Component Library**
-- Created comprehensive CSS custom properties design system (colors, spacing, shadows, radii, transitions)
-- Built accessible components: Sidebar (collapsible), Header (user dropdown), Modal, Tabs, Form inputs
-- Implemented responsive breakpoints (1024px, 640px) with mobile-first approach
-- Added loading skeletons, empty states, error boundaries
 
-### 5. **Integration & Debugging**
-- Connected frontend to backend APIs with proper CORS configuration
-- Debugged MongoDB connection issues and environment variable handling
-- Fixed custom router edge cases (navigation guards, nested routes)
-- Resolved CSS specificity conflicts in design system
-- Verified user data isolation across all endpoints
 
-### 6. **Documentation & Polish**
-- Wrote comprehensive README with architecture explanation
-- Documented all API endpoints with parameters and examples
-- Created environment variable templates
-- Added inline code comments for complex logic
-
----
-
-## 📄 License
+## 📄 Assessment Context
 
 This project was created for the Frigga Cloud Labs Software Developer Intern assessment.
 
